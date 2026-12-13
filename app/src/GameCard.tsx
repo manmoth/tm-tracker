@@ -15,7 +15,7 @@ import {
 import MapIcon from "@mui/icons-material/Map";
 import LoopIcon from "@mui/icons-material/Loop";
 import { maps } from "./maps";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Control,
   Controller,
@@ -536,6 +536,17 @@ function GameCard(props: {
       await gamesQuery();
     })();
   };
+
+  const [currentDate, setCurrentDate] = useState(() => new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentDate(new Date());
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const startedAtDate = new Date(game.startedAt);
   const endedAtDate = new Date(game.endedAt);
 
@@ -547,7 +558,7 @@ function GameCard(props: {
     (!game.t || scores?.t);
 
   const minutesSinceGameEnded = game.ended
-    ? (new Date().getTime() - endedAtDate.getTime()) / 1000 / 60
+    ? (currentDate.getTime() - endedAtDate.getTime()) / 1000 / 60
     : 0;
   const canEditScores = game.ended && minutesSinceGameEnded < 24 * 60;
   const canEditTotalPausedTime = !game.ended || minutesSinceGameEnded < 24 * 60;
@@ -555,7 +566,7 @@ function GameCard(props: {
 
   const totalPausedMinutes = game.totalPausedMinutes ?? 0;
   const lastedTotalMinutes =
-    ((game.ended ? endedAtDate : new Date()).getTime() -
+    ((game.ended ? endedAtDate : currentDate).getTime() -
       startedAtDate.getTime()) /
       1000 /
       60 -

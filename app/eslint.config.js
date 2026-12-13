@@ -1,43 +1,34 @@
-import globals from "globals";
-import pluginJs from "@eslint/js";
+import eslintReact from "@eslint-react/eslint-plugin";
+import eslintJs from "@eslint/js";
+import { defineConfig } from "eslint/config";
 import tseslint from "typescript-eslint";
-import pluginReact from "eslint-plugin-react";
-import pluginReactHooks from "eslint-plugin-react-hooks";
-import pluginReactRefresh from "eslint-plugin-react-refresh";
 
-/** @type {import('eslint').Linter.Config[]} */
-export default [
-  {
-    files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"],
-  },
-  {
-    ignores: ["**/.yarn/", "**/.vscode/", "**/node_modules/", ".pnp.*"],
-  },
-  { languageOptions: { globals: globals.browser } },
-  {
-    linterOptions: {
-      reportUnusedDisableDirectives: "off",
+export default defineConfig({
+  files: ["**/*.ts", "**/*.tsx"],
+
+  // Extend recommended rule sets from:
+  // 1. ESLint JS's recommended rules
+  // 2. TypeScript ESLint recommended rules
+  // 3. ESLint React's recommended-typescript rules
+  extends: [
+    eslintJs.configs.recommended,
+    tseslint.configs.recommended,
+    eslintReact.configs["recommended-typescript"],
+  ],
+
+  // Configure language/parsing options
+  languageOptions: {
+    // Use TypeScript ESLint parser for TypeScript files
+    parser: tseslint.parser,
+    parserOptions: {
+      // Enable project service for better TypeScript integration
+      projectService: true,
+      tsconfigRootDir: import.meta.dirname,
     },
   },
-  pluginJs.configs.recommended,
-  pluginReactRefresh.configs.vite,
-  ...tseslint.configs.recommended,
-  {
-    ...pluginReact.configs.flat.recommended,
-    settings: {
-      react: {
-        version: "detect",
-      },
-    },
-    rules: {
-      "react/jsx-uses-react": "off",
-      "react/react-in-jsx-scope": "off",
-    },
+
+  // Custom rule overrides (modify rule levels or disable rules)
+  rules: {
+    "@eslint-react/no-missing-key": "warn",
   },
-  {
-    plugins: {
-      "react-hooks": pluginReactHooks,
-    },
-    rules: { ...pluginReactHooks.configs.recommended.rules },
-  },
-];
+});

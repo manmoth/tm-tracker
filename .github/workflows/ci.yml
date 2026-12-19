@@ -1,0 +1,47 @@
+name: CI Checks
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v7
+
+    # =========================================
+    # API Checks (.NET Build)
+    # =========================================
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        dotnet-version: '11.0.x'
+    - name: Restore API Dependencies
+      working-directory: ./api
+      run: dotnet restore
+
+    - name: Build API
+      working-directory: ./api
+      run: dotnet build
+
+    # =========================================
+    # App Checks (Lint & Build)
+    # =========================================
+    - name: Setup and Install App Dependencies
+      uses: ./.github/actions/yarn-setup
+      with:
+        node-version: '26.x'
+        working-directory: './app'
+        
+    - name: Run App Lint
+      working-directory: ./app
+      run: corepack yarn lint
+
+    - name: Build App
+      working-directory: ./app
+      run: corepack yarn build

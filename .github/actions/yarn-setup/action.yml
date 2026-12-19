@@ -1,0 +1,29 @@
+name: Node Setup and Dependency Install
+description: Set up Node.js with Corepack and install Yarn dependencies.
+
+inputs:
+  node-version:
+    description: The Node.js version to use.
+    required: true
+  working-directory:
+    description: The working directory for Yarn installation.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Enable Corepack
+      run: corepack enable
+      shell: bash
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: yarn
+        cache-dependency-path: ${{ inputs.working-directory }}/yarn.lock
+
+    - name: Install Dependencies
+      run: corepack yarn install --frozen-lockfile
+      working-directory: ${{ inputs.working-directory }}
+      shell: bash

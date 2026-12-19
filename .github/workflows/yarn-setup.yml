@@ -1,0 +1,36 @@
+name: Node Setup and Dependency Install
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: 'The Node.js version to use.'
+        required: true
+        type: string
+      working-directory:
+        description: 'The working directory for yarn installation.'
+        required: true
+        type: string
+    secrets:
+      GITHUB_TOKEN:
+        required: true
+
+jobs:
+  setup_and_install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: yarn
+          cache-dependency-path: '${{ inputs.working-directory }}/yarn.lock'
+
+      - name: Install Dependencies
+        run: corepack yarn install --frozen-lockfile
+        working-directory: ${{ inputs.working-directory }}

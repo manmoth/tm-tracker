@@ -24,6 +24,6 @@ runs:
         cache-dependency-path: ${{ inputs.working-directory }}/yarn.lock
 
     - name: Install Dependencies
-      run: corepack yarn install --frozen-lockfile
+      run: corepack yarn install --immutable
       working-directory: ${{ inputs.working-directory }}
       shell: bash

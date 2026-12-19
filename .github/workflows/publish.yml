@@ -18,17 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Enable Corepack
-        run: corepack enable
-      - name: node
-        uses: actions/setup-node@v6
+      - name: Setup and Install Client Dependencies
+        uses: ./.github/workflows/yarn-setup.yml
         with:
-          node-version: 25.x
-          cache: yarn
-          cache-dependency-path: './app/yarn.lock'
-      - name: install
-        run: corepack yarn install
-        working-directory: app
+          node-version: '25.x'
+          working-directory: 'app'
       - name: lint
         run: corepack yarn lint
         working-directory: app
@@ -83,7 +77,7 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-      
+
       - name: Generate artifact attestation
         uses: actions/attest-build-provenance@v4
         with:
